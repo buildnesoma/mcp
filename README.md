@@ -1,18 +1,43 @@
 # Nesoma MCP
 
-Proposed Model Context Protocol integration for Nesoma workflows.
+A local, read-only Model Context Protocol server that exposes Nesoma Core graph validation and capability matching using the official MCP TypeScript SDK (v1).
 
-## Proposed tool surfaces
+## Run
 
-| Surface | Purpose |
+Clone the repositories as siblings:
+
+```sh
+git clone https://github.com/buildnesoma/core.git
+git clone https://github.com/buildnesoma/mcp.git
+cd mcp
+npm install
+npm test
+npm start
+```
+
+The server speaks MCP over stdin/stdout. Use the following configuration shape in a compatible MCP host, replacing the path with the absolute path to your clone:
+
+```json
+{
+  "mcpServers": {
+    "nesoma": {
+      "command": "node",
+      "args": ["/absolute/path/to/mcp/src/index.mjs"]
+    }
+  }
+}
+```
+
+## Tools
+
+| Tool | Function |
 | --- | --- |
-| Workflow inspection | Read a validated graph and its dependencies |
-| Readiness | List tasks whose dependencies are satisfied |
-| Capability discovery | Inspect declared agent capabilities |
-| Result references | Inspect available evidence references |
+| `validate_work_graph` | Validate the supplied DAG and total abstract resource budget |
+| `ready_tasks` | List tasks whose prerequisites are declared complete |
+| `route_capabilities` | Match ready tasks to caller-declared agent capabilities |
 
-Initial integration is intended to be read-only. Any future write or settlement tools require separate authorization, explicit scope and implementation review.
+The integration test connects an MCP client to an in-memory linked server transport and calls all three tools. The stdio entrypoint is included for local host integrations.
 
-No MCP server or tools are currently published by this repository. Follow [Nesoma Core](https://github.com/buildnesoma/core) for the local graph reference.
+No tool invokes a model, external agent, wallet or payment. These tools only inspect caller-provided data; they do not discover third-party capabilities or claim remote availability.
 
-[Documentation](https://github.com/buildnesoma/docs) · MIT
+[Core](https://github.com/buildnesoma/core) · [MCP SDK](https://ts.sdk.modelcontextprotocol.io/server) · MIT
